@@ -220,6 +220,26 @@ export interface PhaseBoundaries {
   activeEndMs: number;
 }
 
+export interface SetStart {
+  startMs: number;
+  phaseIndex: number;
+}
+
+/** Elapsed time where the current phase begins. Does not rewind earlier phases. */
+export function getSetStart(
+  flat: FlattenResult,
+  phaseIndex: number,
+  elapsedMs = Number.POSITIVE_INFINITY,
+): SetStart {
+  if (flat.phases.length === 0) return { startMs: 0, phaseIndex: 0 };
+
+  const index = Math.min(Math.max(phaseIndex, 0), flat.phases.length - 1);
+  const { activeStartMs, preCountdownStartMs } = getPhaseBoundaries(flat, index);
+  const startMs =
+    elapsedMs < activeStartMs ? preCountdownStartMs : activeStartMs;
+  return { startMs, phaseIndex: index };
+}
+
 export function getPhaseBoundaries(
   flat: FlattenResult,
   phaseIndex: number,

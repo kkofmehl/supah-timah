@@ -6,6 +6,7 @@ import {
   calculateTotalDurationAccurate,
   computeStateAtElapsed,
   getPhaseRemainingMs,
+  getSetStart,
   formatTime,
   PRE_PHASE_COUNTDOWN_SECONDS,
 } from '../lib/timerEngine';
@@ -208,6 +209,79 @@ describe('computeStateAtElapsed', () => {
     const flat = flattenTimer(nodes);
     const done = computeStateAtElapsed(flat, flat.totalDurationMs);
     expect(done.state.status).toBe('complete');
+  });
+});
+
+describe('getSetStart', () => {
+  it('restarts the current phase and leaves earlier phases alone', () => {
+    const nodes = [
+      makePhase({ durationSeconds: 30, label: 'Warmup', type: 'warmup' }),
+      makeRepeat(
+        2,
+        [
+          makePhase({ durationSeconds: 40, label: 'Set' }),
+          makePhase({ durationSeconds: 20, label: 'Rest', type: 'rest' }),
+        ],
+        10,
+      ),
+    ];
+    const flat = flattenTimer(nodes);
+    const intro = PRE_PHASE_COUNTDOWN_SECONDS * 1000;
+    const round1SetStart = intro + 30_000;
+    const round1RestStart = round1SetStart + 40_000;
+
+    const duringRest = computeStateAtElapsed(flat, round1RestStart + 5_000);
+    expect(duringRest.state.currentPhase?.phase.label).toBe('Rest');
+    expect(getSetStart(flat, duringRest.state.currentPhaseIndex)).toEqual({
+      startMs: round1RestStart,
+      phaseIndex: 2,
+    });
+
+    const round2SetStart = round1RestStart + 20_000 + 10_000;
+    const duringLaterSet = computeStateAtElapsed(flat, round2SetStart + 8_000);
+    expect(duringLaterSet.state.currentPhase?.phase.label).toBe('Set');
+    expect(getSetStart(flat, duringLaterSet.state.currentPhaseIndex)).toEqual({
+      startMs: round2SetStart,
+      phaseIndex: 4,
+    });
+  });
+
+  it('restarts a later phase inside one repeat without returning to the first', () => {
+    const nodes = [
+      makeRepeat(1, [
+        makePhase({ durationSeconds: 30, label: 'Set 1' }),
+        makePhase({ durationSeconds: 30, label: 'Set 2' }),
+        makePhase({ durationSeconds: 15, label: 'Rest', type: 'rest' }),
+      ]),
+    ];
+    const flat = flattenTimer(nodes);
+    const intro = PRE_PHASE_COUNTDOWN_SECONDS * 1000;
+    const set2Start = intro + 30_000;
+    const restStart = set2Start + 30_000;
+
+    const duringSet2 = computeStateAtElapsed(flat, set2Start + 10_000);
+    expect(getSetStart(flat, duringSet2.state.currentPhaseIndex)).toEqual({
+      startMs: set2Start,
+      phaseIndex: 1,
+    });
+
+    const duringRest = computeStateAtElapsed(flat, restStart + 4_000);
+    expect(getSetStart(flat, duringRest.state.currentPhaseIndex)).toEqual({
+      startMs: restStart,
+      phaseIndex: 2,
+    });
+  });
+
+  it('replays the opening countdown only while that countdown is showing', () => {
+    const nodes = [makePhase({ durationSeconds: 30, label: 'Set' })];
+    const flat = flattenTimer(nodes);
+    const phaseStart = PRE_PHASE_COUNTDOWN_SECONDS * 1000;
+
+    expect(getSetStart(flat, 0, 1_000)).toEqual({ startMs: 0, phaseIndex: 0 });
+    expect(getSetStart(flat, 0, phaseStart + 5_000)).toEqual({
+      startMs: phaseStart,
+      phaseIndex: 0,
+    });
   });
 });
 

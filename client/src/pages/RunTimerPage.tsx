@@ -36,8 +36,16 @@ export function RunTimerPage() {
     [timer],
   );
 
-  const { state, start, pause, resume, stop, skipPhase, phaseRemainingMs } =
-    useTimerEngine({
+  const {
+    state,
+    start,
+    pause,
+    resume,
+    stop,
+    skipPhase,
+    restartSet,
+    phaseRemainingMs,
+  } = useTimerEngine({
       nodes: timer?.nodes ?? [],
       onEvent: handleEvent,
     });
@@ -165,27 +173,36 @@ export function RunTimerPage() {
         )}
       </div>
 
-      <div className="p-6 flex gap-3 justify-center">
-        {state.status === 'running' ? (
+      <div className="p-6 flex flex-col gap-3 items-center">
+        <div className="flex gap-3 justify-center w-full">
+          {state.status === 'running' ? (
+            <button
+              onClick={pause}
+              className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
+            >
+              Pause
+            </button>
+          ) : (
+            <button
+              onClick={resume}
+              className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
+            >
+              Resume
+            </button>
+          )}
           <button
-            onClick={pause}
+            onClick={skipPhase}
             className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
           >
-            Pause
+            Skip
           </button>
-        ) : (
-          <button
-            onClick={resume}
-            className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
-          >
-            Resume
-          </button>
-        )}
+        </div>
         <button
-          onClick={skipPhase}
-          className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
+          onClick={restartSet}
+          aria-label="Restart current sub timer"
+          className="w-full max-w-[292px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
         >
-          Skip
+          Restart Set
         </button>
       </div>
 

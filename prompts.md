@@ -1,5 +1,19 @@
 # Prompt Log
 
+## 2026-10-13
+
+### User Prompt
+While the timer is running, I would like to add a button on the screen that will restart the current set or subtimer. If I'm in a current set and I hit this button, it won't restart the whole timer. It'll just go back to the beginning of the current set.
+
+### Follow-up
+Added a Restart Set control on the running timer. It seeks to the start of the current repeat iteration (or the current phase, when that phase is not inside a repeat) and leaves earlier rounds in place.
+
+### User Prompt
+Not working quite right. I was in a later set and when I restarted that set, it took me all the way back to the first set. I just want this "Restart Set" button to go back the beginning of the current sub timer. If I'm on a rest, it just restarts that rest. If I'm in a set, it just restarts that set.
+
+### Follow-up
+Restart Set now rewinds only the phase on screen. A rest restarts that rest, and a later set restarts that set.
+
 ## 2026-09-03
 
 ### User Prompt

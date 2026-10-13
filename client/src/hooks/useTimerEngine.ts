@@ -7,6 +7,7 @@ import {
   getEventsBetween,
   getPhaseBoundaries,
   getPhaseRemainingMs,
+  getSetStart,
   type FlattenResult,
   type TimerEngineState,
   type TimerEvent,
@@ -26,6 +27,7 @@ export interface UseTimerEngineReturn {
   resume: () => void;
   stop: () => void;
   skipPhase: () => void;
+  restartSet: () => void;
   phaseRemainingMs: number;
 }
 
@@ -147,6 +149,56 @@ export function useTimerEngine({
     setState(newState);
   }, [flat]);
 
+  const restartSet = useCallback(() => {
+    if (statusRef.current !== 'running' && statusRef.current !== 'paused') {
+      return;
+    }
+
+    const currentElapsed =
+      statusRef.current === 'running'
+        ? pausedElapsedRef.current + (performance.now() - startTimeRef.current)
+        : pausedElapsedRef.current;
+
+    const { state: current } = computeStateAtElapsed(
+      flat,
+      currentElapsed,
+      statusRef.current,
+    );
+
+    if (!current.currentPhase) return;
+
+    const { startMs, phaseIndex } = getSetStart(
+      flat,
+      current.currentPhaseIndex,
+      currentElapsed,
+    );
+
+    pausedElapsedRef.current = startMs;
+    lastProcessedRef.current = startMs;
+
+    if (statusRef.current === 'running') {
+      startTimeRef.current = performance.now();
+      if (startMs > 0) {
+        const entry = flat.phases[phaseIndex];
+        onEventRef.current?.({
+          type: 'phaseStart',
+          atMs: startMs,
+          phase: entry.phase,
+          repeatIndex: entry.repeatIndex,
+          repeatTotal: entry.repeatTotal,
+          roundLabel: entry.roundLabel,
+        });
+      }
+    }
+
+    const { state: newState } = computeStateAtElapsed(
+      flat,
+      startMs,
+      statusRef.current,
+    );
+    setState(newState);
+  }, [flat]);
+
   useEffect(() => {
     return () => cancelAnimationFrame(rafRef.current);
   }, []);
@@ -163,6 +215,7 @@ export function useTimerEngine({
     resume,
     stop,
     skipPhase,
+    restartSet,
     phaseRemainingMs,
   };
 }
