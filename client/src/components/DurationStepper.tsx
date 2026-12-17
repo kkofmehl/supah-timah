@@ -20,25 +20,25 @@ export function DurationStepper({
   };
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       {label && (
-        <label className="text-sm text-gray-400">{label}</label>
+        <label className="text-sm text-ink-muted">{label}</label>
       )}
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => adjust(-step)}
-          className="w-12 h-12 rounded-full bg-white/10 text-xl font-bold active:bg-white/20"
+          className="w-11 h-11 rounded-full bg-surface-muted border border-line text-ink text-xl font-semibold transition-colors active:bg-surface-hover"
         >
           −
         </button>
-        <span className="text-2xl font-mono min-w-[5rem] text-center">
+        <span className="text-2xl font-mono min-w-[5rem] text-center text-ink">
           {formatTime(valueSeconds)}
         </span>
         <button
           type="button"
           onClick={() => adjust(step)}
-          className="w-12 h-12 rounded-full bg-white/10 text-xl font-bold active:bg-white/20"
+          className="w-11 h-11 rounded-full bg-surface-muted border border-line text-ink text-xl font-semibold transition-colors active:bg-surface-hover"
         >
           +
         </button>

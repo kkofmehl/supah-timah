@@ -34,10 +34,10 @@ export function LoginPage() {
 
   return (
     <div className="min-h-full flex flex-col items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-6">
+      <div className="w-full max-w-sm space-y-6 bg-surface border border-line rounded-3xl p-8 shadow-[0_4px_24px_rgba(47,50,65,0.05)]">
         <div className="text-center">
-          <h1 className="text-3xl font-bold">Supah Timah</h1>
-          <p className="text-gray-400 mt-2">Workout timers</p>
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Supah Timah</h1>
+          <p className="text-ink-muted mt-2">Workout timers</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -47,13 +47,13 @@ export function LoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Password"
             autoFocus
-            className="w-full px-4 py-3 rounded-lg bg-white/10 border border-white/20 focus:outline-none focus:border-white/40 text-lg"
+            className="w-full px-5 py-3.5 rounded-full bg-canvas border border-line text-ink placeholder:text-ink-muted/70 focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 text-lg transition-colors"
           />
-          {error && <p className="text-red-400 text-sm">{error}</p>}
+          {error && <p className="text-rose-ink text-sm text-center">{error}</p>}
           <button
             type="submit"
             disabled={loading || !password}
-            className="w-full py-3 rounded-lg bg-indigo-600 font-semibold text-lg active:bg-indigo-700 disabled:opacity-50"
+            className="w-full py-3.5 rounded-full bg-accent text-accent-ink font-semibold text-lg transition-colors hover:bg-accent-hover active:bg-accent-hover disabled:opacity-50"
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </button>

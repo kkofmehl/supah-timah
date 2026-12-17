@@ -1,4 +1,5 @@
 import type { Phase, TimerNode } from '@supah-timah/shared';
+import { DEFAULT_PHASE_COLORS } from './colors';
 
 export type TimerEventType =
   | 'phaseStart'
@@ -43,7 +44,7 @@ function makeRestPhase(durationSeconds: number, label: string): Phase {
     type: 'rest',
     label,
     durationSeconds,
-    color: '#2ECC71',
+    color: DEFAULT_PHASE_COLORS.rest,
     halfwayNotification: false,
   };
 }

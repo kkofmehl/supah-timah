@@ -93,16 +93,16 @@ export function NewTimerPage() {
 
   if (!template) {
     return (
-      <div className="min-h-full p-4">
+      <div className="min-h-full p-5">
         <header className="mb-6">
           <button
             onClick={() => navigate('/')}
-            className="text-gray-400 text-sm mb-2"
+            className="text-ink-muted text-sm mb-3 px-3.5 py-1.5 -ml-3.5 rounded-full hover:bg-surface-muted transition-colors"
           >
             ← Back
           </button>
-          <h1 className="text-2xl font-bold">New Timer</h1>
-          <p className="text-gray-400 mt-1">Choose a template</p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink">New Timer</h1>
+          <p className="text-ink-muted mt-1">Choose a template</p>
         </header>
 
         <div className="grid gap-3">
@@ -110,10 +110,10 @@ export function NewTimerPage() {
             <button
               key={key}
               onClick={() => setTemplate(key)}
-              className="text-left p-4 rounded-xl bg-white/5 active:bg-white/10"
+              className="text-left p-5 rounded-3xl bg-surface border border-line shadow-[0_2px_12px_rgba(47,50,65,0.04)] transition-colors hover:border-accent-hover active:bg-surface-muted"
             >
-              <h2 className="font-semibold">{TEMPLATE_INFO[key].label}</h2>
-              <p className="text-sm text-gray-400">
+              <h2 className="font-semibold text-ink">{TEMPLATE_INFO[key].label}</h2>
+              <p className="text-sm text-ink-muted mt-0.5">
                 {TEMPLATE_INFO[key].description}
               </p>
             </button>
@@ -124,26 +124,26 @@ export function NewTimerPage() {
   }
 
   return (
-    <div className="min-h-full p-4 pb-24">
+    <div className="min-h-full p-5 pb-28">
       <header className="mb-6">
         <button
           onClick={() => setTemplate(null)}
-          className="text-gray-400 text-sm mb-2"
+          className="text-ink-muted text-sm mb-3 px-3.5 py-1.5 -ml-3.5 rounded-full hover:bg-surface-muted transition-colors"
         >
           ← Back
         </button>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-2xl font-bold tracking-tight text-ink">
           {TEMPLATE_INFO[template].label} Timer
         </h1>
       </header>
 
       <div className="space-y-6">
         <div>
-          <label className="text-sm text-gray-400">Name</label>
+          <label className="text-sm text-ink-muted">Name</label>
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full mt-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20 focus:outline-none"
+            className="w-full mt-1.5 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
           />
         </div>
 
@@ -167,13 +167,13 @@ export function NewTimerPage() {
               onChange={setRestSeconds}
             />
             <div>
-              <label className="text-sm text-gray-400">Rounds</label>
+              <label className="text-sm text-ink-muted">Rounds</label>
               <input
                 type="number"
                 min={1}
                 value={rounds}
                 onChange={(e) => setRounds(Number(e.target.value))}
-                className="w-full mt-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20"
+                className="w-full mt-1.5 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
               />
             </div>
             {template === 'hiit' && (
@@ -195,22 +195,22 @@ export function NewTimerPage() {
 
         {template === 'tabata' && (
           <div>
-            <label className="text-sm text-gray-400">Rounds</label>
+            <label className="text-sm text-ink-muted">Rounds</label>
             <input
               type="number"
               min={1}
               value={rounds}
               onChange={(e) => setRounds(Number(e.target.value))}
-              className="w-full mt-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20"
+              className="w-full mt-1.5 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
             />
-            <p className="text-sm text-gray-500 mt-2">20s work / 10s rest</p>
+            <p className="text-sm text-ink-muted mt-2">20s work / 10s rest</p>
           </div>
         )}
 
         {template === 'circuit' && (
           <>
             <div className="space-y-3">
-              <label className="text-sm text-gray-400">Exercises</label>
+              <label className="text-sm text-ink-muted">Exercises</label>
               {exercises.map((ex, i) => (
                 <div key={i} className="flex gap-2">
                   <input
@@ -220,7 +220,7 @@ export function NewTimerPage() {
                       next[i] = { ...ex, name: e.target.value };
                       setExercises(next);
                     }}
-                    className="flex-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20"
+                    className="flex-1 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
                   />
                   <input
                     type="number"
@@ -234,7 +234,7 @@ export function NewTimerPage() {
                       };
                       setExercises(next);
                     }}
-                    className="w-20 px-3 py-2 rounded-lg bg-white/10 border border-white/20"
+                    className="w-20 px-3 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
                   />
                 </div>
               ))}
@@ -248,19 +248,19 @@ export function NewTimerPage() {
                     },
                   ])
                 }
-                className="text-sm text-indigo-400"
+                className="text-sm font-medium text-accent-text px-3.5 py-1.5 rounded-full bg-accent/35 hover:bg-accent/55 transition-colors"
               >
                 + Add exercise
               </button>
             </div>
             <div>
-              <label className="text-sm text-gray-400">Rounds</label>
+              <label className="text-sm text-ink-muted">Rounds</label>
               <input
                 type="number"
                 min={1}
                 value={rounds}
                 onChange={(e) => setRounds(Number(e.target.value))}
-                className="w-full mt-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20"
+                className="w-full mt-1.5 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
               />
             </div>
             <DurationStepper
@@ -279,11 +279,11 @@ export function NewTimerPage() {
         {template === 'emom' && (
           <>
             <div>
-              <label className="text-sm text-gray-400">Exercise</label>
+              <label className="text-sm text-ink-muted">Exercise</label>
               <input
                 value={exerciseLabel}
                 onChange={(e) => setExerciseLabel(e.target.value)}
-                className="w-full mt-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20"
+                className="w-full mt-1.5 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
               />
             </div>
             <DurationStepper
@@ -297,24 +297,24 @@ export function NewTimerPage() {
               onChange={setEmomWorkSeconds}
             />
             <div>
-              <label className="text-sm text-gray-400">Rounds</label>
+              <label className="text-sm text-ink-muted">Rounds</label>
               <input
                 type="number"
                 min={1}
                 value={rounds}
                 onChange={(e) => setRounds(Number(e.target.value))}
-                className="w-full mt-1 px-4 py-2 rounded-lg bg-white/10 border border-white/20"
+                className="w-full mt-1.5 px-4 py-2.5 rounded-2xl bg-surface border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
               />
             </div>
           </>
         )}
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-[#1a1a2e] border-t border-white/10">
+      <div className="fixed bottom-0 left-0 right-0 p-5 bg-canvas/90 backdrop-blur-md border-t border-line">
         <button
           onClick={handleCreate}
           disabled={saving || !name}
-          className="w-full py-3 rounded-xl bg-indigo-600 font-semibold text-lg active:bg-indigo-700 disabled:opacity-50"
+          className="w-full py-3.5 rounded-full bg-accent text-accent-ink font-semibold text-lg transition-colors hover:bg-accent-hover active:bg-accent-hover disabled:opacity-50"
         >
           {saving
             ? 'Creating…'

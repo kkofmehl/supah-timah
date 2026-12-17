@@ -27,19 +27,19 @@ export function SoundSettingsEditor({
   };
 
   return (
-    <div className="space-y-2">
-      <h3 className="text-sm font-medium text-gray-300">{title}</h3>
-      <div className="grid grid-cols-2 gap-2">
+    <div className="space-y-2.5 p-4 rounded-2xl bg-surface border border-line">
+      <h3 className="text-sm font-medium text-ink-muted">{title}</h3>
+      <div className="grid grid-cols-2 gap-2.5">
         {(Object.keys(SOUND_LABELS) as (keyof SoundSettings)[]).map((key) => (
           <label
             key={key}
-            className="flex items-center gap-2 text-sm cursor-pointer"
+            className="flex items-center gap-2 text-sm text-ink cursor-pointer"
           >
             <input
               type="checkbox"
               checked={settings[key]}
               onChange={() => toggle(key)}
-              className="w-4 h-4 rounded"
+              className="w-4 h-4 rounded accent-accent-text"
             />
             {SOUND_LABELS[key]}
           </label>

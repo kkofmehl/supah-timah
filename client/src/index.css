@@ -2,6 +2,25 @@
 
 @theme {
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --color-canvas: #F6F3EE;
+  --color-surface: #FBF9F6;
+  --color-surface-muted: #EFEAE2;
+  --color-surface-hover: #E5DDD2;
+  --color-line: #E4DDD3;
+  --color-line-strong: #D4C9BA;
+  --color-ink: #2F3241;
+  --color-ink-muted: #636878;
+  --color-accent: #C9C3F5;
+  --color-accent-hover: #B8B0EE;
+  --color-accent-ink: #2E2866;
+  --color-accent-text: #5A52A8;
+  --color-mint: #BEE7D0;
+  --color-mint-hover: #A8DBBE;
+  --color-mint-ink: #1F4D37;
+  --color-mint-surface: #D3F0E0;
+  --color-rose: #F9D6DC;
+  --color-rose-hover: #F2BFC8;
+  --color-rose-ink: #8C2D42;
 }
 
 html, body, #root {
@@ -11,7 +30,7 @@ html, body, #root {
 
 body {
   font-family: var(--font-sans);
-  background-color: #1a1a2e;
-  color: #eee;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
   -webkit-tap-highlight-color: transparent;
 }

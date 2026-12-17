@@ -17,7 +17,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (authed === null) {
     return (
       <div className="min-h-full flex items-center justify-center">
-        <p className="text-gray-400">Loading…</p>
+        <p className="text-ink-muted">Loading…</p>
       </div>
     );
   }

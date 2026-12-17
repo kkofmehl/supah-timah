@@ -15,8 +15,8 @@ export default defineConfig({
         name: 'Supah Timah',
         short_name: 'Timah',
         description: 'Workout timer for HIIT, circuits, and more',
-        theme_color: '#1a1a2e',
-        background_color: '#1a1a2e',
+        theme_color: '#F6F3EE',
+        background_color: '#F6F3EE',
         display: 'standalone',
         orientation: 'portrait',
         icons: [

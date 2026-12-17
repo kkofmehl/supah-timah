@@ -10,6 +10,7 @@ import {
   type TimerNode,
 } from '@supah-timah/shared';
 import { ApiError, getTimer, updateTimer } from '../lib/api';
+import { DEFAULT_PHASE_COLORS } from '../lib/colors';
 import { moveItem } from '../lib/moveItem';
 import { saveAndNavigate } from '../lib/saveTimer';
 import { calculateTotalDurationAccurate } from '../lib/timerEngine';
@@ -48,7 +49,7 @@ function createDefaultPhase(): Phase {
     type: 'work',
     label: 'Work',
     durationSeconds: 30,
-    color: '#E74C3C',
+    color: DEFAULT_PHASE_COLORS.work,
     halfwayNotification: false,
   };
 }
@@ -71,13 +72,13 @@ interface MoveControlsProps {
 
 function MoveControls({ index, total, onMove }: MoveControlsProps) {
   return (
-    <div className="flex flex-col gap-0.5 shrink-0">
+    <div className="flex flex-col gap-1 shrink-0">
       <button
         type="button"
         aria-label="Move up"
         disabled={index === 0}
         onClick={() => onMove(-1)}
-        className="px-2 py-1 rounded bg-white/10 text-sm leading-none disabled:opacity-30 disabled:pointer-events-none active:bg-white/20"
+        className="w-7 h-7 rounded-full bg-surface-muted border border-line text-ink text-xs leading-none flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none active:bg-surface-hover transition-colors"
       >
         ▲
       </button>
@@ -86,7 +87,7 @@ function MoveControls({ index, total, onMove }: MoveControlsProps) {
         aria-label="Move down"
         disabled={index >= total - 1}
         onClick={() => onMove(1)}
-        className="px-2 py-1 rounded bg-white/10 text-sm leading-none disabled:opacity-30 disabled:pointer-events-none active:bg-white/20"
+        className="w-7 h-7 rounded-full bg-surface-muted border border-line text-ink text-xs leading-none flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none active:bg-surface-hover transition-colors"
       >
         ▼
       </button>
@@ -115,7 +116,7 @@ function PhaseEditor({ phase, onChange, onDelete, onDuplicate }: PhaseEditorProp
               label: PHASE_TYPE_LABELS[type],
             });
           }}
-          className="px-3 py-1 rounded-lg bg-white/10 border border-white/20 text-sm"
+          className="px-3.5 py-1.5 rounded-full bg-canvas border border-line text-ink text-sm focus:outline-none focus:border-accent-hover"
         >
           {PHASE_TYPES.map((t) => (
             <option key={t.value} value={t.value}>
@@ -123,11 +124,17 @@ function PhaseEditor({ phase, onChange, onDelete, onDuplicate }: PhaseEditorProp
             </option>
           ))}
         </select>
-        <div className="flex items-center gap-3">
-          <button onClick={onDuplicate} className="text-indigo-400 text-sm">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onDuplicate}
+            className="text-accent-text text-sm font-medium px-3 py-1 rounded-full hover:bg-accent/30 transition-colors"
+          >
             Duplicate
           </button>
-          <button onClick={onDelete} className="text-red-400 text-sm">
+          <button
+            onClick={onDelete}
+            className="text-rose-ink text-sm font-medium px-3 py-1 rounded-full hover:bg-rose/60 transition-colors"
+          >
             Remove
           </button>
         </div>
@@ -137,7 +144,7 @@ function PhaseEditor({ phase, onChange, onDelete, onDuplicate }: PhaseEditorProp
         value={phase.label}
         onChange={(e) => onChange({ ...phase, label: e.target.value })}
         placeholder="Label"
-        className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20"
+        className="w-full px-4 py-2 rounded-2xl bg-canvas border border-line text-ink placeholder:text-ink-muted/70 focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
       />
 
       <DurationStepper
@@ -150,18 +157,19 @@ function PhaseEditor({ phase, onChange, onDelete, onDuplicate }: PhaseEditorProp
         onChange={(color) => onChange({ ...phase, color })}
       />
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm text-ink">
         <input
           type="checkbox"
           checked={phase.halfwayNotification}
           onChange={(e) =>
             onChange({ ...phase, halfwayNotification: e.target.checked })
           }
+          className="accent-accent-text"
         />
         Halfway notification
       </label>
 
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm text-ink">
         <input
           type="checkbox"
           checked={!!phase.splitSides?.enabled}
@@ -176,6 +184,7 @@ function PhaseEditor({ phase, onChange, onDelete, onDuplicate }: PhaseEditorProp
                 : phase.halfwayNotification,
             })
           }
+          className="accent-accent-text"
         />
         Split L/R
       </label>
@@ -227,14 +236,22 @@ function RepeatEditor({ block, onChange, onDelete, onDuplicate }: RepeatEditorPr
   };
 
   return (
-    <div className="space-y-3 border-l-2 border-indigo-500/50 pl-3">
+    <div className="space-y-3 border-l-2 border-accent pl-3.5">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-indigo-300">Repeat Block</span>
-        <div className="flex items-center gap-3">
-          <button onClick={onDuplicate} className="text-indigo-400 text-sm">
+        <span className="text-xs font-semibold uppercase tracking-wide text-accent-text bg-accent/35 px-2.5 py-1 rounded-full">
+          Repeat Block
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onDuplicate}
+            className="text-accent-text text-sm font-medium px-3 py-1 rounded-full hover:bg-accent/30 transition-colors"
+          >
             Duplicate
           </button>
-          <button onClick={onDelete} className="text-red-400 text-sm">
+          <button
+            onClick={onDelete}
+            className="text-rose-ink text-sm font-medium px-3 py-1 rounded-full hover:bg-rose/60 transition-colors"
+          >
             Remove
           </button>
         </div>
@@ -244,11 +261,11 @@ function RepeatEditor({ block, onChange, onDelete, onDuplicate }: RepeatEditorPr
         value={block.label}
         onChange={(e) => onChange({ ...block, label: e.target.value })}
         placeholder="Block label"
-        className="w-full px-3 py-2 rounded-lg bg-white/10 border border-white/20"
+        className="w-full px-4 py-2 rounded-2xl bg-canvas border border-line text-ink placeholder:text-ink-muted/70 focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
       />
 
       <div>
-        <label className="text-sm text-gray-400">Repeat count</label>
+        <label className="text-sm text-ink-muted">Repeat count</label>
         <input
           type="number"
           min={1}
@@ -256,7 +273,7 @@ function RepeatEditor({ block, onChange, onDelete, onDuplicate }: RepeatEditorPr
           onChange={(e) =>
             onChange({ ...block, repeatCount: Number(e.target.value) })
           }
-          className="w-full mt-1 px-3 py-2 rounded-lg bg-white/10 border border-white/20"
+          className="w-full mt-1.5 px-4 py-2 rounded-2xl bg-canvas border border-line text-ink focus:outline-none focus:border-accent-hover focus:ring-2 focus:ring-accent/40 transition-colors"
         />
       </div>
 
@@ -271,11 +288,11 @@ function RepeatEditor({ block, onChange, onDelete, onDuplicate }: RepeatEditorPr
         }
       />
 
-      <div className="space-y-2 pl-2">
+      <div className="space-y-2.5 pl-1">
         {block.children.map((child, i) => (
           <div
             key={child.id}
-            className="bg-white/5 rounded-lg p-3 flex items-start gap-2"
+            className="bg-canvas/80 border border-line rounded-2xl p-3.5 flex items-start gap-2.5"
           >
             <MoveControls
               index={i}
@@ -319,7 +336,10 @@ function RepeatEditor({ block, onChange, onDelete, onDuplicate }: RepeatEditorPr
             </div>
           </div>
         ))}
-        <button onClick={addPhase} className="text-sm text-indigo-400">
+        <button
+          onClick={addPhase}
+          className="text-sm font-medium text-accent-text px-3.5 py-1.5 rounded-full bg-accent/35 hover:bg-accent/55 transition-colors"
+        >
           + Add phase
         </button>
       </div>
@@ -396,42 +416,42 @@ export function EditTimerPage() {
   };
 
   if (!timer) {
-    return <p className="p-4 text-gray-400">Loading…</p>;
+    return <p className="p-5 text-ink-muted">Loading…</p>;
   }
 
   const totalSeconds = calculateTotalDurationAccurate(timer.nodes);
 
   return (
     <div className="min-h-full pb-28">
-      <header className="p-4 border-b border-white/10 space-y-3">
+      <header className="p-5 border-b border-line bg-surface/70 backdrop-blur-sm space-y-3">
         <button
           onClick={() => navigate('/')}
-          className="text-gray-400 text-sm"
+          className="text-ink-muted text-sm px-3.5 py-1.5 -ml-3.5 rounded-full hover:bg-surface-muted transition-colors"
         >
           ← Back
         </button>
         <input
           value={timer.name}
           onChange={(e) => setTimer({ ...timer, name: e.target.value })}
-          className="w-full text-2xl font-bold bg-transparent focus:outline-none"
+          className="w-full text-2xl font-bold tracking-tight text-ink bg-transparent focus:outline-none"
         />
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-ink-muted">
           Total: {formatDurationLabel(totalSeconds)}
         </p>
         <button
           type="button"
           onClick={() => handleSaveAndNavigate(`/run/${timer.id}`)}
           disabled={saving}
-          className="inline-block px-4 py-2 rounded-lg bg-green-600 text-sm font-medium disabled:opacity-50"
+          className="inline-block px-5 py-2 rounded-full bg-mint text-mint-ink text-sm font-semibold transition-colors hover:bg-mint-hover active:bg-mint-hover disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Run Timer'}
         </button>
       </header>
 
-      <div className="p-4 space-y-4">
+      <div className="p-5 space-y-4">
         <button
           onClick={() => setShowSounds(!showSounds)}
-          className="text-sm text-indigo-400"
+          className="text-sm font-medium text-accent-text px-4 py-1.5 rounded-full bg-accent/35 hover:bg-accent/55 transition-colors"
         >
           {showSounds ? 'Hide' : 'Show'} sound settings
         </button>
@@ -442,11 +462,11 @@ export function EditTimerPage() {
           />
         )}
 
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {timer.nodes.map((node, i) => (
             <div
               key={node.id}
-              className="bg-white/5 rounded-xl p-4 flex items-start gap-3"
+              className="bg-surface border border-line rounded-3xl p-4 shadow-[0_2px_12px_rgba(47,50,65,0.04)] flex items-start gap-3"
             >
               <MoveControls
                 index={i}
@@ -477,30 +497,30 @@ export function EditTimerPage() {
           ))}
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-3 pt-1">
           <button
             onClick={() => updateNodes([...timer.nodes, createDefaultPhase()])}
-            className="flex-1 py-2 rounded-lg bg-white/10 text-sm"
+            className="flex-1 py-2.5 rounded-full bg-surface-muted border border-line text-ink text-sm font-medium transition-colors hover:bg-surface-hover active:bg-surface-hover"
           >
             + Phase
           </button>
           <button
             onClick={() => updateNodes([...timer.nodes, createDefaultRepeat()])}
-            className="flex-1 py-2 rounded-lg bg-white/10 text-sm"
+            className="flex-1 py-2.5 rounded-full bg-surface-muted border border-line text-ink text-sm font-medium transition-colors hover:bg-surface-hover active:bg-surface-hover"
           >
             + Repeat Block
           </button>
         </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-[#1a1a2e] border-t border-white/10">
+      <div className="fixed bottom-0 left-0 right-0 p-5 bg-canvas/90 backdrop-blur-md border-t border-line">
         {saveError && (
-          <p className="text-red-400 text-sm mb-2 text-center">{saveError}</p>
+          <p className="text-rose-ink text-sm mb-2 text-center">{saveError}</p>
         )}
         <button
           onClick={() => handleSaveAndNavigate('/')}
           disabled={saving}
-          className="w-full py-3 rounded-xl bg-indigo-600 font-semibold text-lg disabled:opacity-50"
+          className="w-full py-3.5 rounded-full bg-accent text-accent-ink font-semibold text-lg transition-colors hover:bg-accent-hover active:bg-accent-hover disabled:opacity-50"
         >
           {saving ? 'Saving…' : 'Save Timer'}
         </button>

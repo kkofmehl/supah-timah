@@ -7,10 +7,12 @@ import {
   type TimerNode,
 } from '@supah-timah/shared';
 
-const WORK_COLOR = '#E74C3C';
-const REST_COLOR = '#2ECC71';
-const WARMUP_COLOR = '#4A90D9';
-const COOLDOWN_COLOR = '#3498DB';
+import { DEFAULT_PHASE_COLORS } from './colors';
+
+const WORK_COLOR = DEFAULT_PHASE_COLORS.work;
+const REST_COLOR = DEFAULT_PHASE_COLORS.rest;
+const WARMUP_COLOR = DEFAULT_PHASE_COLORS.warmup;
+const COOLDOWN_COLOR = DEFAULT_PHASE_COLORS.cooldown;
 
 function phase(
   type: Phase['type'],

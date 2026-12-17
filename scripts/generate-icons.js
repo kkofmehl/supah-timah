@@ -66,7 +66,7 @@ function crc32(buf) {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-const color = { r: 26, g: 26, b: 46 }; // #1a1a2e
+const color = { r: 246, g: 243, b: 238 }; // #F6F3EE
 
 for (const size of [192, 512]) {
   const png = createSolidPng(size, color.r, color.g, color.b);

@@ -3,6 +3,12 @@
 ## 2026-12-17
 
 ### User Prompt
+I would like to change the UI of this app to be light and airy.  Rounded buttons, pastels. Not pure white, but lighter
+
+### Follow-up
+Switched the UI from the dark navy theme (`#1a1a2e`) to a warm off-white pastel palette (`#F6F3EE` canvas, `#FBF9F6` elevated surfaces, pastel lavender/mint/rose accents, and soft slate ink) with pill-shaped rounded buttons across all pages and components, matching PWA theme metadata/icons, and pastel preset/default phase colors. Added a luminance-based `isLightColor` helper so the active timer screen stays readable on both new pastel phases and legacy darker saved-timer colors.
+
+### User Prompt
 There is some sort of bug going on when editing a timer. I'll make changes and when I save, it gets stuck in "Saving..." and if I refresh I lose my changes
 
 ### Follow-up
