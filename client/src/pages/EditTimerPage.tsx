@@ -9,7 +9,7 @@ import {
   type Timer,
   type TimerNode,
 } from '@supah-timah/shared';
-import { getTimer, updateTimer } from '../lib/api';
+import { ApiError, getTimer, updateTimer } from '../lib/api';
 import { moveItem } from '../lib/moveItem';
 import { saveAndNavigate } from '../lib/saveTimer';
 import { calculateTotalDurationAccurate } from '../lib/timerEngine';
@@ -382,8 +382,14 @@ export function EditTimerPage() {
     setSaving(true);
     try {
       await saveAndNavigate(timer, updateTimer, navigate, to);
-    } catch {
-      setSaveError('Failed to save timer. Please try again.');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        setSaveError('Session expired. Please sign in again.');
+      } else if (err instanceof Error && err.name === 'AbortError') {
+        setSaveError('Save timed out. Please try again.');
+      } else {
+        setSaveError('Failed to save timer. Please try again.');
+      }
     } finally {
       setSaving(false);
     }

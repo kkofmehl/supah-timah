@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import { isAuthConfigured } from './loadEnv.js';
 import { requireAuth } from './auth.js';
 import timerRoutes from './routes/timers.js';
+import { JsonSessionStore } from './storage/sessionStore.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT ?? 3000);
@@ -25,6 +26,7 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   session({
+    store: new JsonSessionStore(),
     secret: process.env.SESSION_SECRET ?? 'dev-secret-change-me',
     resave: false,
     saveUninitialized: false,

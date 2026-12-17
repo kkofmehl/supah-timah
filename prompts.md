@@ -3,6 +3,12 @@
 ## 2026-12-17
 
 ### User Prompt
+There is some sort of bug going on when editing a timer. I'll make changes and when I save, it gets stuck in "Saving..." and if I refresh I lose my changes
+
+### Follow-up
+Replaced `express-session`'s in-memory `MemoryStore` with a file-backed `JsonSessionStore` in `DATA_DIR/sessions.json` so sessions survive Fly.io auto-stop restarts while editing. Added a 15s timeout to client API requests and surfaced clearer session-expired/timeout errors on the edit screen.
+
+### User Prompt
 If I'm building a timer, and I hit Run Timer before saving, the entire timer is lost. Please make sure that if I hit "Run Timer" from the edit timer screen, the timer is saved first. Also, add a new hot button on the timer run screen for "Split Set" that will turn the current set into a R/L split set for just that set (doesn't edit the timer)
 
 ### Follow-up

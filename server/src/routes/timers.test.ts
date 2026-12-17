@@ -11,6 +11,7 @@ import type { Timer } from '@supah-timah/shared';
 import timerRoutes from '../routes/timers.js';
 import { requireAuth } from '../auth.js';
 import { clearCache } from '../storage/jsonStore.js';
+import { JsonSessionStore } from '../storage/sessionStore.js';
 
 let tmpDir: string;
 const TEST_PASSWORD = 'testpass';
@@ -133,6 +134,43 @@ describe('timers API', () => {
 
     const notFound = await agent.get(`/api/timers/${timer.id}`);
     expect(notFound.status).toBe(404);
+  });
+  it('keeps an authenticated session valid across server restarts', async () => {
+    const createPersistedApp = () => {
+      const instance = express();
+      instance.use(express.json());
+      instance.use(
+        session({
+          store: new JsonSessionStore(),
+          secret: 'test-secret',
+          resave: false,
+          saveUninitialized: false,
+        }),
+      );
+      instance.post('/api/login', (req, res) => {
+        req.session.authenticated = true;
+        req.session.save(() => res.json({ ok: true }));
+      });
+      instance.use('/api/timers', timerRoutes);
+      return instance;
+    };
+
+    const firstApp = createPersistedApp();
+    const loginRes = await request(firstApp).post('/api/login');
+    const cookie = loginRes.headers['set-cookie'];
+    const timer = makeTimer('Before Stop');
+    await request(firstApp).post('/api/timers').set('Cookie', cookie).send(timer);
+
+    // Simulate machine stop/restart: new store instance and cleared timer cache.
+    clearCache();
+    const restartedApp = createPersistedApp();
+    const putRes = await request(restartedApp)
+      .put(`/api/timers/${timer.id}`)
+      .set('Cookie', cookie)
+      .send({ ...timer, name: 'After Restart' });
+
+    expect(putRes.status).toBe(200);
+    expect(putRes.body.name).toBe('After Restart');
   });
 });
 
