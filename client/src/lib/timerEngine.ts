@@ -95,8 +95,7 @@ function flattenNodes(nodes: TimerNode[]): FlatPhaseEntry[] {
   return result;
 }
 
-export function flattenTimer(nodes: TimerNode[]): FlattenResult {
-  const phases = flattenNodes(nodes);
+function buildFlattenResult(phases: FlatPhaseEntry[]): FlattenResult {
   const events: TimerEvent[] = [];
   let atMs = 0;
 
@@ -170,6 +169,37 @@ export function flattenTimer(nodes: TimerNode[]): FlattenResult {
   events.push({ type: 'timerComplete', atMs });
 
   return { phases, events, totalDurationMs: atMs };
+}
+
+export function flattenTimer(nodes: TimerNode[]): FlattenResult {
+  return buildFlattenResult(flattenNodes(nodes));
+}
+
+export const DEFAULT_SWITCH_DURATION_SECONDS = 5;
+
+/** Turn a single flattened phase entry into an L/R split without mutating the source timer. */
+export function withSplitPhase(
+  flat: FlattenResult,
+  phaseIndex: number,
+  switchDurationSeconds = DEFAULT_SWITCH_DURATION_SECONDS,
+): FlattenResult {
+  if (phaseIndex < 0 || phaseIndex >= flat.phases.length) return flat;
+  if (flat.phases[phaseIndex].phase.splitSides?.enabled) return flat;
+
+  const phases = flat.phases.map((entry, i) =>
+    i === phaseIndex
+      ? {
+          ...entry,
+          phase: {
+            ...entry.phase,
+            halfwayNotification: false,
+            splitSides: { enabled: true as const, switchDurationSeconds },
+          },
+        }
+      : entry,
+  );
+
+  return buildFlattenResult(phases);
 }
 
 export function calculateTotalDuration(nodes: TimerNode[]): number {

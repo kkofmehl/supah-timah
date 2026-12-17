@@ -44,6 +44,7 @@ export function RunTimerPage() {
     stop,
     skipPhase,
     restartSet,
+    splitSet,
     phaseRemainingMs,
   } = useTimerEngine({
       nodes: timer?.nodes ?? [],
@@ -197,13 +198,23 @@ export function RunTimerPage() {
             Skip
           </button>
         </div>
-        <button
-          onClick={restartSet}
-          aria-label="Restart current sub timer"
-          className="w-full max-w-[292px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
-        >
-          Restart Set
-        </button>
+        <div className="flex gap-3 justify-center w-full">
+          <button
+            onClick={restartSet}
+            aria-label="Restart current sub timer"
+            className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold"
+          >
+            Restart Set
+          </button>
+          <button
+            onClick={splitSet}
+            disabled={!!phase?.splitSides?.enabled}
+            aria-label="Split current set into L/R sides"
+            className="flex-1 max-w-[140px] py-4 rounded-2xl bg-black/30 text-lg font-bold disabled:opacity-40"
+          >
+            Split Set
+          </button>
+        </div>
       </div>
 
       <div className="h-1 bg-black/20">

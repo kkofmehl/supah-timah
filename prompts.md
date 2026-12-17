@@ -1,5 +1,13 @@
 # Prompt Log
 
+## 2026-12-17
+
+### User Prompt
+If I'm building a timer, and I hit Run Timer before saving, the entire timer is lost. Please make sure that if I hit "Run Timer" from the edit timer screen, the timer is saved first. Also, add a new hot button on the timer run screen for "Split Set" that will turn the current set into a R/L split set for just that set (doesn't edit the timer)
+
+### Follow-up
+Updated "Run Timer" on the edit timer screen to save the timer before navigating to the run screen (staying on the page with an error message if saving fails). Added a "Split Set" button next to "Restart Set" on the run screen that enables an L/R split (5s switch) for only the active phase entry without mutating the saved timer or other repeat iterations.
+
 ## 2026-10-13
 
 ### User Prompt

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import {
   createId,
   isPhase,
@@ -11,6 +11,7 @@ import {
 } from '@supah-timah/shared';
 import { getTimer, updateTimer } from '../lib/api';
 import { moveItem } from '../lib/moveItem';
+import { saveAndNavigate } from '../lib/saveTimer';
 import { calculateTotalDurationAccurate } from '../lib/timerEngine';
 import { DurationStepper, formatDurationLabel } from '../components/DurationStepper';
 import { ColorPicker } from '../components/ColorPicker';
@@ -359,6 +360,7 @@ export function EditTimerPage() {
   const navigate = useNavigate();
   const [timer, setTimer] = useState<Timer | null>(null);
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [showSounds, setShowSounds] = useState(false);
 
   useEffect(() => {
@@ -374,16 +376,17 @@ export function EditTimerPage() {
     setTimer((t) => (t ? { ...t, nodes } : t));
   }, []);
 
-  const handleSave = async () => {
-    if (!timer) return;
+  const handleSaveAndNavigate = async (to: string) => {
+    if (!timer || saving) return;
+    setSaveError('');
     setSaving(true);
-    const updated = {
-      ...timer,
-      updatedAt: new Date().toISOString(),
-    };
-    await updateTimer(updated);
-    setSaving(false);
-    navigate('/');
+    try {
+      await saveAndNavigate(timer, updateTimer, navigate, to);
+    } catch {
+      setSaveError('Failed to save timer. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   if (!timer) {
@@ -409,12 +412,14 @@ export function EditTimerPage() {
         <p className="text-sm text-gray-400">
           Total: {formatDurationLabel(totalSeconds)}
         </p>
-        <Link
-          to={`/run/${timer.id}`}
-          className="inline-block px-4 py-2 rounded-lg bg-green-600 text-sm font-medium"
+        <button
+          type="button"
+          onClick={() => handleSaveAndNavigate(`/run/${timer.id}`)}
+          disabled={saving}
+          className="inline-block px-4 py-2 rounded-lg bg-green-600 text-sm font-medium disabled:opacity-50"
         >
-          Run Timer
-        </Link>
+          {saving ? 'Saving…' : 'Run Timer'}
+        </button>
       </header>
 
       <div className="p-4 space-y-4">
@@ -483,8 +488,11 @@ export function EditTimerPage() {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 p-4 bg-[#1a1a2e] border-t border-white/10">
+        {saveError && (
+          <p className="text-red-400 text-sm mb-2 text-center">{saveError}</p>
+        )}
         <button
-          onClick={handleSave}
+          onClick={() => handleSaveAndNavigate('/')}
           disabled={saving}
           className="w-full py-3 rounded-xl bg-indigo-600 font-semibold text-lg disabled:opacity-50"
         >

@@ -7,7 +7,9 @@ import {
   computeStateAtElapsed,
   getPhaseRemainingMs,
   getSetStart,
+  withSplitPhase,
   formatTime,
+  DEFAULT_SWITCH_DURATION_SECONDS,
   PRE_PHASE_COUNTDOWN_SECONDS,
 } from '../lib/timerEngine';
 
@@ -282,6 +284,80 @@ describe('getSetStart', () => {
       startMs: phaseStart,
       phaseIndex: 0,
     });
+  });
+});
+
+describe('withSplitPhase', () => {
+  it('turns only the targeted phase into an L/R split without mutating the source or repeats', () => {
+    const work = makePhase({
+      durationSeconds: 40,
+      label: 'Work',
+      halfwayNotification: true,
+    });
+    const rest = makePhase({ durationSeconds: 20, label: 'Rest', type: 'rest' });
+    const nodes = [makeRepeat(2, [work, rest])];
+    const flat = flattenTimer(nodes);
+    const intro = PRE_PHASE_COUNTDOWN_SECONDS * 1000;
+
+    const updated = withSplitPhase(flat, 0);
+
+    expect(updated.totalDurationMs).toBe(flat.totalDurationMs);
+    expect(updated.phases[0].phase.splitSides).toEqual({
+      enabled: true,
+      switchDurationSeconds: DEFAULT_SWITCH_DURATION_SECONDS,
+    });
+    expect(updated.phases[0].phase.halfwayNotification).toBe(false);
+
+    // Original node, original flat entry, and round 2 repeat are untouched.
+    expect(work.splitSides).toBeUndefined();
+    expect(work.halfwayNotification).toBe(true);
+    expect(flat.phases[0].phase.splitSides).toBeUndefined();
+    expect(updated.phases[2].phase.splitSides).toBeUndefined();
+    expect(updated.phases[2].phase.halfwayNotification).toBe(true);
+
+    // Round 1 gets switchSides/switchEnd instead of halfway; round 2 keeps halfway.
+    const round1Switch = updated.events.find(
+      (e) => e.type === 'switchSides' && e.repeatIndex === 1,
+    );
+    const round1SwitchEnd = updated.events.find(
+      (e) => e.type === 'switchEnd' && e.repeatIndex === 1,
+    );
+    const round1Halfway = updated.events.find(
+      (e) => e.type === 'halfway' && e.repeatIndex === 1,
+    );
+    const round2Halfway = updated.events.find(
+      (e) => e.type === 'halfway' && e.repeatIndex === 2,
+    );
+    expect(round1Switch?.atMs).toBe(intro + 20_000);
+    expect(round1SwitchEnd?.atMs).toBe(
+      intro + 20_000 + DEFAULT_SWITCH_DURATION_SECONDS * 1000,
+    );
+    expect(round1Halfway).toBeUndefined();
+    expect(round2Halfway?.atMs).toBe(intro + 60_000 + 20_000);
+
+    // State reflects left, switch hold, and right on round 1 only.
+    expect(computeStateAtElapsed(updated, intro + 5_000).state.isOnRightSide).toBe(
+      false,
+    );
+    const inSwitch = computeStateAtElapsed(updated, intro + 22_000).state;
+    expect(inSwitch.isInSwitchHold).toBe(true);
+    expect(inSwitch.isOnRightSide).toBe(true);
+    const round2Mid = computeStateAtElapsed(updated, intro + 60_000 + 22_000).state;
+    expect(round2Mid.isInSwitchHold).toBe(false);
+    expect(round2Mid.isOnRightSide).toBe(false);
+  });
+
+  it('returns the original result if already split or index is out of range', () => {
+    const flat = flattenTimer([
+      makePhase({
+        durationSeconds: 40,
+        splitSides: { enabled: true, switchDurationSeconds: 8 },
+      }),
+    ]);
+
+    expect(withSplitPhase(flat, 0)).toBe(flat);
+    expect(withSplitPhase(flat, -1)).toBe(flat);
+    expect(withSplitPhase(flat, 1)).toBe(flat);
   });
 });
 
